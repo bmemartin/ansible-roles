@@ -1,9 +1,10 @@
 ---
 
-- name: Verify
+- name: Verify certificate creation role
   hosts: molecule
+  gather_facts: true
   vars:
-    certificate_path: /molecule
+    certificate_path: "{{ ansible_facts['env']['HOME'] }}/molecule"
   tasks:
     - name: Stat generated private key
       ansible.builtin.stat:

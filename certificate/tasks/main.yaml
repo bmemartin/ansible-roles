@@ -7,7 +7,7 @@
     quiet: true
   tags: certificate
 
-- name: Create directory
+- name: Ensure certificate directory exists
   ansible.builtin.file:
     name: "{{ certificate_path }}"
     state: directory
