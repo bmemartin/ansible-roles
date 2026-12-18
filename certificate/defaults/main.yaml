@@ -3,8 +3,18 @@
 # The name of the group to own the certificate files and directories.
 certificate_group: "{{ ansible_user }}"
 
+# The name of the certificate files, excluding the file extension.
+certificate_name: server
+
 # The name of the user to own the certificate files and directories.
 certificate_owner: "{{ ansible_user }}"
 
 # The remote path of the certificate directory.
 certificate_path:
+
+# The algorithm used to generate the TLS/SSL private key.
+# Options: 'ECC', 'Ed25519', 'Ed448', 'RSA', 'X25519', 'X448', 'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'
+certificate_type: RSA
+
+# The size (in bits) of the TLS/SSL key to generate.
+certificate_size: 4096
