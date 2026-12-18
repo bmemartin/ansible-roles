@@ -19,12 +19,20 @@ ansible:
         - --inventory=${MOLECULE_PROJECT_DIRECTORY}/../hosts.yaml
 
 scenario:
-  name: default
   test_sequence:
     - dependency
     - syntax
     - converge
     - idempotence
     - verify
+  check_sequence:
+    - dependency
+    - syntax
+    - converge
+  converge_sequence:
+    - dependency
+    - converge
+  create_sequence:
+    - dependency
   destroy_sequence:
     - dependency
