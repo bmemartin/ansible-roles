@@ -65,6 +65,7 @@
     architectures: "{{ apt_arch }}"
     signed_by: /etc/apt/keyrings/docker.asc
     state: present
+  register: __docker_deb822_repo
   tags: docker
 
 - name: Install Docker packages
@@ -76,7 +77,8 @@
       - docker-buildx-plugin
       - docker-compose-plugin
     state: "{{ 'latest' if apt_update_latest else 'present' }}"
-    update_cache: true
+    update_cache: "{{ true if (__docker_deb822_repo | default({})) is changed else apt_update_cache }}"
+    cache_valid_time: "{{ omit if (__docker_deb822_repo | default({})) is changed else apt_cache_valid_time }}"
   tags:
     - docker
     - update
