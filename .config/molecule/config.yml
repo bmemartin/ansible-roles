@@ -1,0 +1,30 @@
+---
+
+dependency:
+  name: galaxy
+  options:
+    role-file: ${MOLECULE_PROJECT_DIRECTORY}/../requirements.yaml
+    requirements-file: ${MOLECULE_PROJECT_DIRECTORY}/../requirements.yaml
+
+ansible:
+  cfg:
+    defaults:
+      host_key_checking: false
+      roles_path: ${MOLECULE_PROJECT_DIRECTORY}/../
+
+  executor:
+    backend: ansible-playbook
+    args:
+      ansible_playbook:
+        - --inventory=${MOLECULE_PROJECT_DIRECTORY}/../hosts.yaml
+
+scenario:
+  name: default
+  test_sequence:
+    - dependency
+    - syntax
+    - converge
+    - idempotence
+    - verify
+  destroy_sequence:
+    - dependency

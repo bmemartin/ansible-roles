@@ -1,5 +1,12 @@
+# OS
 .DS_Store
-ansible.log
-hosts
-.ansible/
+
+# Python / venv
 .venv/
+
+# Ansible
+ansible.log
+.ansible/
+
+# Inventory
+hosts.yaml

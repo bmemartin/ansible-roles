@@ -22,17 +22,39 @@ A collection of Ansible roles for automating host configuration and application 
 - [Time](time/README.md)
 - [Unbound](unbound/README.md)
 
-## 🖥️ Platforms
+## 🔧 Requirements
 
-### [Ubuntu](https://ubuntu.com)
+Consuming these roles requires **Python 3.13+** and **Ansible Galaxy** collections.
 
-- 24.04 (Noble Numbat)
+Install the required Ansible collections from Galaxy:
 
-## 🔧 Setup
+```shell
+ansible-galaxy collection install -r requirements.yaml
+```
 
-### Ansible collections
+## 🛠️ Development
 
-Install the required Ansible collections:
+Use a virtual environment (`venv`) to isolate Python and tooling dependencies.
+
+Create the virtual environment:
+
+```shell
+python3 -m venv .venv
+```
+
+Activate the virtual environment:
+
+```shell
+source .venv/bin/activate
+```
+
+Install Python development and testing dependencies:
+
+```shell
+pip install -r requirements.txt
+```
+
+Install the required Galaxy collections:
 
 ```shell
 ansible-galaxy collection install -r requirements.yaml
@@ -40,12 +62,27 @@ ansible-galaxy collection install -r requirements.yaml
 
 ## ✅ Testing
 
-Create the Ansible `hosts` file with the desired host entries.
+Role testing uses **Molecule** (run from inside your active `.venv`).
 
-Execute all playbooks with the following command:
+Before running tests, create a local `hosts.yaml` inventory file at the repository root:
+
+```yaml
+all:
+  children:
+    molecule:
+      hosts:
+        molecule01:
+          ansible_host: <ip_or_hostname>
+```
+
+Change directory into the target role from the repository root:
 
 ```shell
-ANSIBLE_HOST_KEY_CHECKING=false \
-ANSIBLE_ROLES_PATH=. \
-ansible-playbook --inventory hosts playbooks/playbook.yaml
+cd <role_name>
+```
+
+Run the full test suite for the role:
+
+```shell
+molecule test
 ```
