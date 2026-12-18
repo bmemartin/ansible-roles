@@ -1,0 +1,117 @@
+---
+
+- name: Verify Docker installation role
+  hosts: molecule
+  become: true
+  gather_facts: true
+  vars:
+    conflicting_packages:
+      - docker.io
+      - docker-compose
+      - docker-compose-v2
+      - docker-doc
+      - docker-buildx
+      - podman-docker
+      - containerd
+      - runc
+    prerequisite_packages:
+      - ca-certificates
+      - curl
+    docker_packages:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    arch_map:
+      x86_64: amd64
+      aarch64: arm64
+      armv7l: armhf
+      armv6l: armhf
+      ppc64le: ppc64el
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert conflicting packages are not installed
+      ansible.builtin.assert:
+        that:
+          - item not in ansible_facts.packages
+        fail_msg: "Conflicting package '{{ item }}' is still installed."
+      loop: "{{ conflicting_packages }}"
+
+    - name: Assert prerequisite packages are installed
+      ansible.builtin.assert:
+        that:
+          - item in ansible_facts.packages
+        fail_msg: "Expected package '{{ item }}' is not installed."
+      loop: "{{ prerequisite_packages }}"
+
+    - name: Get Docker GPG key file facts
+      ansible.builtin.stat:
+        path: /etc/apt/keyrings/docker.asc
+      register: __docker_gpg_key
+
+    - name: Assert Docker GPG key exists with expected attributes
+      ansible.builtin.assert:
+        that:
+          - __docker_gpg_key.stat.exists
+          - __docker_gpg_key.stat.pw_name == 'root'
+          - __docker_gpg_key.stat.gr_name == 'root'
+          - __docker_gpg_key.stat.mode == "0644"
+        fail_msg: "File {{ __docker_gpg_key.stat.path }} failed ownership, permissions, or existence check."
+
+    - name: Get Docker repository file facts
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/docker.sources
+      register: __docker_repo_file
+
+    - name: Read Docker repository file
+      ansible.builtin.slurp:
+        src: "{{ __docker_repo_file.stat.path }}"
+      register: __docker_repo_content
+      when: __docker_repo_file.stat.exists
+
+    - name: Compute expected APT architecture
+      ansible.builtin.set_fact:
+        __docker_apt_arch: "{{ arch_map[ansible_facts['architecture']] | default(ansible_facts['architecture']) }}"
+
+    - name: Assert Docker repository exists with expected content
+      ansible.builtin.assert:
+        that:
+          - __docker_repo_file.stat.exists
+          - "'https://download.docker.com/linux/ubuntu' in (__docker_repo_content.content | b64decode)"
+          - "ansible_facts['distribution_release'] in (__docker_repo_content.content | b64decode)"
+          - "__docker_apt_arch in (__docker_repo_content.content | b64decode)"
+          - "'/etc/apt/keyrings/docker.asc' in (__docker_repo_content.content | b64decode)"
+        fail_msg: "Docker repository file is missing or does not contain expected content."
+
+    - name: Assert Docker packages are installed
+      ansible.builtin.assert:
+        that:
+          - item in ansible_facts.packages
+        fail_msg: "Expected package '{{ item }}' is not installed."
+      loop: "{{ docker_packages }}"
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert containerd and docker services are enabled and running
+      ansible.builtin.assert:
+        that:
+          - "'containerd.service' in ansible_facts.services"
+          - "'docker.service' in ansible_facts.services"
+          - "ansible_facts.services['containerd.service'].status == 'enabled'"
+          - "ansible_facts.services['docker.service'].status == 'enabled'"
+          - "ansible_facts.services['containerd.service'].state == 'running'"
+          - "ansible_facts.services['docker.service'].state == 'running'"
+        fail_msg: "Docker or containerd service is not enabled or running as expected."
+
+    - name: Check Docker CLI and plugin versions
+      ansible.builtin.command: "{{ item }}"
+      changed_when: false
+      loop:
+        - docker --version
+        - docker buildx version
+        - docker compose version

@@ -1,0 +1,10 @@
+---
+
+- name: Converge
+  hosts: molecule
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Include Docker installation role
+      ansible.builtin.include_role:
+        name: docker
