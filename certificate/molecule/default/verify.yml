@@ -1,0 +1,46 @@
+---
+
+- name: Verify
+  hosts: molecule
+  vars:
+    certificate_path: /molecule
+  tasks:
+    - name: Stat generated private key
+      ansible.builtin.stat:
+        path: "{{ certificate_path }}/server.key"
+      register: __verify_private_key
+
+    - name: Assert private key exists with expected mode and owner
+      ansible.builtin.assert:
+        that:
+          - __verify_private_key.stat.exists
+          - __verify_private_key.stat.pw_name == ansible_user
+          - __verify_private_key.stat.gr_name == ansible_user
+          - __verify_private_key.stat.mode == "0400"
+        fail_msg: "File {{ __verify_private_key.stat.path }} failed ownership, permissions, or existence check."
+
+    - name: Stat generated certificate
+      ansible.builtin.stat:
+        path: "{{ certificate_path }}/server.crt"
+      register: __verify_certificate
+
+    - name: Assert certificate exists with expected mode and owner
+      ansible.builtin.assert:
+        that:
+          - __verify_certificate.stat.exists
+          - __verify_certificate.stat.pw_name == ansible_user
+          - __verify_certificate.stat.gr_name == ansible_user
+          - __verify_certificate.stat.mode == "0644"
+        fail_msg: "File {{ __verify_certificate.stat.path }} failed ownership, permissions, or existence check."
+
+    - name: Read X.509 certificate metadata
+      community.crypto.x509_certificate_info:
+        path: "{{ certificate_path }}/server.crt"
+      register: __verify_certificate_info
+
+    - name: Assert certificate is valid and not expired
+      ansible.builtin.assert:
+        that:
+          - not __verify_certificate_info.expired
+          - __verify_certificate_info.public_key is defined
+        fail_msg: "Certificate is expired or unreadable."

@@ -1,0 +1,11 @@
+---
+
+- name: Converge
+  hosts: molecule
+  become: true
+  vars:
+    certificate_path: /molecule
+  tasks:
+    - name: Apply role under test
+      ansible.builtin.include_role:
+        name: certificate
