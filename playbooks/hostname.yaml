@@ -1,8 +1,0 @@
----
-
-- name: Configure hostname
-  hosts: all
-  become: true
-  gather_facts: true
-  roles:
-    - role: hostname
