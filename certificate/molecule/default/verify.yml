@@ -6,12 +6,12 @@
   vars:
     certificate_path: "{{ ansible_facts['env']['HOME'] }}/molecule"
   tasks:
-    - name: Stat generated private key
+    - name: Get private key file facts
       ansible.builtin.stat:
         path: "{{ certificate_path }}/server.key"
       register: __verify_private_key
 
-    - name: Assert private key exists with expected mode and owner
+    - name: Assert private key exists with expected attributes
       ansible.builtin.assert:
         that:
           - __verify_private_key.stat.exists
@@ -20,12 +20,12 @@
           - __verify_private_key.stat.mode == "0400"
         fail_msg: "File {{ __verify_private_key.stat.path }} failed ownership, permissions, or existence check."
 
-    - name: Stat generated certificate
+    - name: Get certificate file facts
       ansible.builtin.stat:
         path: "{{ certificate_path }}/server.crt"
       register: __verify_certificate
 
-    - name: Assert certificate exists with expected mode and owner
+    - name: Assert certificate exists with expected attributes
       ansible.builtin.assert:
         that:
           - __verify_certificate.stat.exists
