@@ -1,8 +1,7 @@
 ---
 
-- name: Verify Docker installation role
-  hosts: molecule
-  become: true
+- name: Verify docker role
+  hosts: docker
   gather_facts: true
   vars:
     conflicting_packages:

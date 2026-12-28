@@ -7,6 +7,3 @@
 # Ansible
 ansible.log
 .ansible/
-
-# Inventory
-hosts.yaml

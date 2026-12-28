@@ -1,11 +1,9 @@
 ---
 
 - name: Converge
-  hosts: molecule
+  hosts: certificate
   gather_facts: true
-  vars:
-    certificate_path: "{{ ansible_facts['env']['HOME'] }}/molecule"
   tasks:
-    - name: Include certificate creation role
+    - name: Include certificate role
       ansible.builtin.include_role:
         name: certificate

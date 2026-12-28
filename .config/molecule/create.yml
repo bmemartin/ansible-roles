@@ -1,0 +1,32 @@
+---
+
+- name: Create test containers
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Build container image
+      community.docker.docker_image:
+        name: "molecule-{{ platform_image }}"
+        tag: "{{ platform_tag }}"
+        source: build
+        build:
+          path: "${MOLECULE_PROJECT_DIRECTORY}/../.config/molecule/"
+          dockerfile: "Dockerfile.{{ 'rhel' if platform_image in [] else 'debian' }}"
+          pull: true
+          args:
+            BASE_IMAGE: "{{ platform_image }}:{{ platform_tag }}"
+
+    - name: Run container for each host
+      community.docker.docker_container:
+        name: "{{ item }}"
+        image: "molecule-{{ platform_image }}:{{ platform_tag }}"
+        state: started
+        command: /sbin/init
+        privileged: true
+        cgroupns_mode: host
+        volumes:
+          - /sys/fs/cgroup:/sys/fs/cgroup:rw
+        tmpfs:
+          - /run
+          - /run/lock
+      loop: "{{ groups['all'] }}"

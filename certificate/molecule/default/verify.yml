@@ -1,42 +1,45 @@
 ---
 
-- name: Verify certificate creation role
-  hosts: molecule
+- name: Verify certificate role
+  hosts: certificate
   gather_facts: true
-  vars:
-    certificate_path: "{{ ansible_facts['env']['HOME'] }}/molecule"
   tasks:
+    - name: Load role default variables for fallback checks
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../defaults/main.yaml"
+        name: role_defaults
+
     - name: Get private key file facts
       ansible.builtin.stat:
-        path: "{{ certificate_path }}/server.key"
+        path: "{{ certificate_path }}/{{ certificate_name | default(role_defaults.certificate_name) }}.key"
       register: __verify_private_key
 
     - name: Assert private key exists with expected attributes
       ansible.builtin.assert:
         that:
           - __verify_private_key.stat.exists
-          - __verify_private_key.stat.pw_name == ansible_user
-          - __verify_private_key.stat.gr_name == ansible_user
+          - __verify_private_key.stat.pw_name == (certificate_owner | default(role_defaults.certificate_owner))
+          - __verify_private_key.stat.gr_name == (certificate_group | default(role_defaults.certificate_group))
           - __verify_private_key.stat.mode == "0400"
         fail_msg: "File {{ __verify_private_key.stat.path }} failed ownership, permissions, or existence check."
 
     - name: Get certificate file facts
       ansible.builtin.stat:
-        path: "{{ certificate_path }}/server.crt"
+        path: "{{ certificate_path }}/{{ certificate_name | default(role_defaults.certificate_name) }}.crt"
       register: __verify_certificate
 
     - name: Assert certificate exists with expected attributes
       ansible.builtin.assert:
         that:
           - __verify_certificate.stat.exists
-          - __verify_certificate.stat.pw_name == ansible_user
-          - __verify_certificate.stat.gr_name == ansible_user
+          - __verify_certificate.stat.pw_name == (certificate_owner | default(role_defaults.certificate_owner))
+          - __verify_certificate.stat.gr_name == (certificate_group | default(role_defaults.certificate_group))
           - __verify_certificate.stat.mode == "0644"
         fail_msg: "File {{ __verify_certificate.stat.path }} failed ownership, permissions, or existence check."
 
     - name: Read X.509 certificate metadata
       community.crypto.x509_certificate_info:
-        path: "{{ certificate_path }}/server.crt"
+        path: "{{ certificate_path }}/{{ certificate_name | default(role_defaults.certificate_name) }}.crt"
       register: __verify_certificate_info
 
     - name: Assert certificate is valid and not expired
@@ -44,4 +47,6 @@
         that:
           - not __verify_certificate_info.expired
           - __verify_certificate_info.public_key is defined
+          - __verify_certificate_info.public_key_type is defined
+          - __verify_certificate_info.public_key_type == (certificate_type | default(role_defaults.certificate_type))
         fail_msg: "Certificate is expired or unreadable."

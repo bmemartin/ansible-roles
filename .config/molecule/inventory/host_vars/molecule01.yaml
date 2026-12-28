@@ -1,0 +1,5 @@
+---
+
+certificate_name: custom
+certificate_path: /molecule/certificate
+certificate_type: Ed25519

@@ -1,0 +1,18 @@
+---
+
+- name: Destroy test containers
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Remove container for each host
+      community.docker.docker_container:
+        name: "{{ item }}"
+        state: absent
+      loop: "{{ groups['all'] }}"
+
+    - name: Remove container image
+      community.docker.docker_image:
+        name: "molecule-{{ platform_image }}"
+        tag: "{{ platform_tag }}"
+        state: absent
+      when: not (molecule_keep_image | default(false) | bool)

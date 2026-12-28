@@ -62,27 +62,29 @@ ansible-galaxy collection install -r requirements.yaml
 
 ## ✅ Testing
 
-Role testing uses **Molecule** (run from inside your active `.venv`).
+Role tests run with **Molecule** from inside your active `.venv`.
 
-Before running tests, create a local `hosts.yaml` inventory file at the repository root:
-
-```yaml
-all:
-  children:
-    molecule:
-      hosts:
-        molecule01:
-          ansible_host: <ip_or_hostname>
-```
-
-Change directory into the target role from the repository root:
+Move into the target role directory from the repository root:
 
 ```shell
 cd <role_name>
 ```
 
-Run the full test suite for the role:
+Run the test suite:
 
 ```shell
-molecule test
+PLATFORM_IMAGE=ubuntu PLATFORM_TAG=resolute molecule test
+```
+
+> [!TIP]
+> `MOLECULE_KEEP_IMAGE=true` keeps the container image between Molecule runs instead of removing it.
+
+### Troubleshooting
+
+#### Docker daemon socket errors
+
+If Molecule fails with `Error while fetching server API version: ('Connection aborted.', FileNotFoundError(2, 'No such file or directory'))`, point `DOCKER_HOST` at the active Docker context socket:
+
+```shell
+export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
 ```
