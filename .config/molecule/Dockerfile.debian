@@ -7,8 +7,6 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        dbus \
        python3 \
-       python3-cryptography \
-       python3-debian \
        systemd \
        systemd-sysv \
     && useradd -m -s /bin/bash molecule \
