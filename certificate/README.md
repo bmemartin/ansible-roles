@@ -1,18 +1,31 @@
 # Certificate
 
-Certificate is a collection of tasks that generates OpenSSL certificates on the host.
+An Ansible role that generates TLS/SSL certificates on target hosts using Ansible's cryptographic modules.
+
+## 📦 Requirements
+
+Ansible collections:
+
+```text
+community.crypto == 3.6.0
+```
+
+Target host requirements:
+
+```text
+cryptography >= 3.3
+```
 
 ## 🚀 Usage
 
-Minimal Ansible playbook
+Minimal Ansible playbook:
 
 ```yaml
 ---
 - hosts: all
-  become: true
   gather_facts: true
   vars:
-    certificate_path: /certs
+    certificate_path: ~/certs
   roles:
     - role: certificate
 ```
@@ -25,4 +38,4 @@ Available configuration options, along with default values, are documented in [d
 
 | Tag | Description |
 | --- | ----------- |
-| certificate | All tasks |
+| certificate | Runs all tasks. |
