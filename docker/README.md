@@ -1,15 +1,22 @@
 # Docker
 
-[Docker](https://www.docker.com) helps developers build, share, run, and verify applications anywhere — without tedious environment configuration or management.
+An Ansible role that installs and configures [Docker Engine](https://www.docker.com) on target hosts.
+
+## 📦 Requirements
+
+Target host requirements:
+
+```text
+python3-debian
+```
 
 ## 🚀 Usage
 
-Minimal Ansible playbook
+Minimal Ansible playbook:
 
 ```yaml
 ---
 - hosts: all
-  become: true
   gather_facts: true
   roles:
     - role: docker
@@ -23,5 +30,5 @@ Available configuration options, along with default values, are documented in [d
 
 | Tag | Description |
 | --- | ----------- |
-| docker | All tasks |
-| update | Update all components |
+| docker | Runs all tasks. |
+| update | Updates Docker packages. |
