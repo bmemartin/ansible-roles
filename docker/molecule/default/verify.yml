@@ -80,7 +80,7 @@
       ansible.builtin.assert:
         that:
           - __docker_repo_file.stat.exists
-          - "'https://download.docker.com/linux/ubuntu' in (__docker_repo_content.content | b64decode)"
+          - "'https://download.docker.com/linux/' ~ (ansible_facts['distribution'] | lower) in (__docker_repo_content.content | b64decode)"
           - "ansible_facts['distribution_release'] in (__docker_repo_content.content | b64decode)"
           - "__docker_apt_arch in (__docker_repo_content.content | b64decode)"
           - "'/etc/apt/keyrings/docker.asc' in (__docker_repo_content.content | b64decode)"
