@@ -1,7 +1,4 @@
 ---
 
-exclude_paths:
-  - playbooks/playbook.yaml
-
 skip_list:
   - key-order
