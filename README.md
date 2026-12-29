@@ -26,7 +26,7 @@ A collection of Ansible roles for automating host configuration and application 
 
 Consuming these roles requires **Python 3.13+** and **Ansible Galaxy** collections.
 
-Install the required Ansible collections from Galaxy:
+Install the required collections from Galaxy using the requirements file, or check an individual role's README for its specific requirements (if any):
 
 ```shell
 ansible-galaxy collection install -r requirements.yaml
