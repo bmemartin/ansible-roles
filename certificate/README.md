@@ -16,6 +16,9 @@ Target host requirements:
 cryptography >= 3.3
 ```
 
+> [!IMPORTANT]
+> Algorithms `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` require cryptography 47.0.0 or later.
+
 ## 🚀 Usage
 
 Minimal Ansible playbook:
