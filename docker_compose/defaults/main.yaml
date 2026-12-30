@@ -1,5 +1,9 @@
 ---
 
+# The policy on building container images before starting.
+# Options: 'always', 'never', 'policy'
+docker_compose_build: policy
+
 # The docker compose source file.
 docker_compose_file: docker-compose.yaml
 
@@ -39,7 +43,7 @@ docker_compose_owner: "{{ ansible_user }}"
 # The remote path of the docker compose project.
 docker_compose_path:
 
-# The policy on pulling container image(s) before running.
+# The policy on pulling container images before running.
 # Options: 'always', 'missing', 'never', 'policy'
 docker_compose_pull: policy
 

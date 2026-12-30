@@ -1,10 +1,13 @@
 ---
 
-- name: Fail if multiple mutually exclusive keys are defined
-  ansible.builtin.fail:
-    msg: "Only one of 'src', 'content', or 'template' can be defined per item."
-  when: >
-    ([item.src, item.content, item.template] | select('defined') | length) > 1
+- name: Assert mutually exclusive keys
+  ansible.builtin.assert:
+    that:
+      - (__docker_compose_keys | intersect(item.keys() | list) | length) <= 1
+    fail_msg: "Only one of {{ __docker_compose_keys | join(', ') }} can be defined per item."
+    quiet: true
+  vars:
+    __docker_compose_keys: [src, content, template]
   tags: docker_compose
 
 - name: Create directory
@@ -15,7 +18,7 @@
     group: "{{ item.group | default(docker_compose_group, true) }}"
     mode: "{{ item.mode | default('0755', true) }}"
   when: item.src is not defined and item.content is not defined and item.template is not defined
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose
 
 - name: Copy file or directory
@@ -27,7 +30,7 @@
     mode: "{{ item.mode | default('preserve', true) }}"
     force: true
   when: item.src is defined
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose
 
 - name: Create file from content
@@ -39,7 +42,7 @@
     mode: "{{ item.mode | default('0400', true) }}"
     force: true
   when: item.content is defined
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose
 
 - name: Create file from template
@@ -51,5 +54,5 @@
     mode: "{{ item.mode | default('0400', true) }}"
     force: true
   when: item.template is defined
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose

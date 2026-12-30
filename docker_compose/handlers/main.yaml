@@ -1,9 +1,10 @@
 ---
 
-- name: Docker compose recreate
+- name: Recreate docker compose project
   community.docker.docker_compose_v2:
     project_src: "{{ docker_compose_path }}"
     state: "{{ docker_compose_state }}"
+    build: "{{ docker_compose_build }}"
     pull: "{{ docker_compose_pull }}"
     recreate: always
-  when: docker_compose_output is not defined or not docker_compose_output.changed
+  when: __docker_compose_apply is not defined or not __docker_compose_apply.changed

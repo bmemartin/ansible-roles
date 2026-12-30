@@ -1,41 +1,77 @@
 ---
 
-- name: Collect information on the docker compose file
+- name: Assert docker_compose_path is defined and non-empty
+  ansible.builtin.assert:
+    that:
+      - docker_compose_path is defined
+      - docker_compose_path is not none
+      - docker_compose_path | length > 0
+    fail_msg: "The required variable 'docker_compose_path' must be defined and non-empty."
+    quiet: true
+  tags: docker_compose
+
+- name: Assert enum options are valid
+  ansible.builtin.assert:
+    that:
+      - item.value is defined
+      - item.value in item.allowed
+    fail_msg: >-
+      Invalid {{ item.name }} '{{ item.value | default('undefined') }}'.
+      Must be one of: {{ item.allowed | join(', ') }}.
+    quiet: true
+  loop:
+    - name: docker_compose_build
+      value: "{{ docker_compose_build | default(omit) }}"
+      allowed: [always, never, policy]
+    - name: docker_compose_pull
+      value: "{{ docker_compose_pull | default(omit) }}"
+      allowed: [always, missing, never, policy]
+    - name: docker_compose_recreate
+      value: "{{ docker_compose_recreate | default(omit) }}"
+      allowed: [always, never, auto]
+    - name: docker_compose_state
+      value: "{{ docker_compose_state | default(omit) }}"
+      allowed: [present, stopped, absent, restarted]
+  loop_control:
+    label: "{{ item.name }}"
+  tags: docker_compose
+
+- name: Get docker_compose_file facts
   ansible.builtin.stat:
     path: "{{ docker_compose_file }}"
   become: false
   delegate_to: localhost
   run_once: true
-  register: docker_compose_file_info
+  register: __docker_compose_file
   tags: docker_compose
 
-- name: Assert the docker compose file exists
+- name: Assert docker_compose_file exists
   ansible.builtin.assert:
     that:
-      - docker_compose_file_info.stat.exists
-      - docker_compose_file_info.stat.isreg
-    fail_msg: "The variable 'docker_compose_file' must point to an existing file."
+      - __docker_compose_file.stat.exists
+      - __docker_compose_file.stat.isreg
+    fail_msg: "The required variable 'docker_compose_file' must point to an existing file."
     quiet: true
   tags: docker_compose
 
-- name: Create project directory
+- name: Ensure docker compose directory exists
   ansible.builtin.file:
     name: "{{ docker_compose_path }}"
     state: directory
     owner: "{{ docker_compose_owner }}"
     group: "{{ docker_compose_group }}"
     mode: "0755"
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose
 
-- name: Create docker compose file
+- name: Copy docker compose file
   ansible.builtin.copy:
     src: "{{ docker_compose_file }}"
     dest: "{{ docker_compose_path }}/docker-compose.yaml"
     owner: "{{ docker_compose_owner }}"
     group: "{{ docker_compose_group }}"
     mode: "0644"
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose
 
 - name: Create additional files and directories
@@ -50,14 +86,15 @@
     name: "{{ item }}"
     state: present
   loop: "{{ docker_compose_networks | default([], true) }}"
-  notify: Docker compose recreate
+  notify: Recreate docker compose project
   tags: docker_compose
 
 - name: Apply docker compose project
   community.docker.docker_compose_v2:
     project_src: "{{ docker_compose_path }}"
     state: "{{ docker_compose_state }}"
+    build: "{{ docker_compose_build }}"
     pull: "{{ docker_compose_pull }}"
     recreate: "{{ docker_compose_recreate }}"
-  register: docker_compose_output
+  register: __docker_compose_apply
   tags: docker_compose
