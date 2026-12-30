@@ -1,0 +1,22 @@
+---
+
+all:
+  hosts:
+    molecule01:
+      ansible_connection: community.docker.docker
+      ansible_user: root
+      certificate_path: /molecule/certificate
+    molecule02:
+      ansible_connection: community.docker.docker
+      ansible_user: ops
+      ansible_become: true
+      certificate_group: appuser
+      certificate_name: custom
+      certificate_owner: appuser
+      certificate_path: /molecule/certificate
+      certificate_type: Ed25519
+    molecule03:
+      ansible_connection: community.docker.docker
+      ansible_user: appuser
+      certificate_path: ~/molecule/certificate
+      certificate_type: Ed448

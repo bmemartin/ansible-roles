@@ -1,7 +1,7 @@
 ---
 
 - name: Verify docker role
-  hosts: docker
+  hosts: all
   gather_facts: true
   vars:
     conflicting_packages:

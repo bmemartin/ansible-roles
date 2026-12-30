@@ -1,7 +1,7 @@
 ---
 
 - name: Converge
-  hosts: certificate
+  hosts: all
   gather_facts: true
   tasks:
     - name: Include certificate role

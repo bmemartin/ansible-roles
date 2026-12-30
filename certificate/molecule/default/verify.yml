@@ -1,7 +1,7 @@
 ---
 
 - name: Verify certificate role
-  hosts: certificate
+  hosts: all
   gather_facts: true
   tasks:
     - name: Load role default variables for fallback checks

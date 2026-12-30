@@ -1,7 +1,7 @@
 ---
 
 - name: Prepare
-  hosts: docker
+  hosts: all
   gather_facts: true
   vars:
     ansible_user: root

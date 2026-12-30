@@ -1,7 +1,7 @@
 ---
 
 - name: Converge
-  hosts: docker
+  hosts: all
   gather_facts: true
   tasks:
     - name: Include docker role

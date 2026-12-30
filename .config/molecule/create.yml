@@ -3,6 +3,9 @@
 - name: Create test containers
   hosts: localhost
   gather_facts: false
+  vars:
+    converge_plays: "{{ lookup('file', molecule_scenario_directory + '/converge.yml') | from_yaml }}"
+    target_patterns: "{{ converge_plays | map(attribute='hosts') | flatten | unique }}"
   tasks:
     - name: Build container image
       community.docker.docker_image:
@@ -16,7 +19,11 @@
           args:
             BASE_IMAGE: "{{ platform_image }}:{{ platform_tag }}"
 
-    - name: Run container for each host
+    - name: Resolve inventory hosts matching converge.yml patterns
+      ansible.builtin.set_fact:
+        target_hosts: "{{ query('inventory_hostnames', target_patterns | join(':')) }}"
+
+    - name: Run container for targeted host
       community.docker.docker_container:
         name: "{{ item }}"
         image: "molecule-{{ platform_image }}:{{ platform_tag }}"
@@ -26,7 +33,9 @@
         cgroupns_mode: host
         volumes:
           - /sys/fs/cgroup:/sys/fs/cgroup:rw
+          - /var/lib/docker
+          - /var/lib/containerd
         tmpfs:
           - /run
           - /run/lock
-      loop: "{{ groups['all'] }}"
+      loop: "{{ target_hosts }}"

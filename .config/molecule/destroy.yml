@@ -8,6 +8,7 @@
       community.docker.docker_container:
         name: "{{ item }}"
         state: absent
+        keep_volumes: false
       loop: "{{ groups['all'] }}"
 
     - name: Remove container image

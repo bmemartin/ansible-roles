@@ -16,7 +16,7 @@ ansible:
     backend: ansible-playbook
     args:
       ansible_playbook:
-        - --inventory=${MOLECULE_PROJECT_DIRECTORY}/../.config/molecule/inventory/
+        - --inventory=${MOLECULE_SCENARIO_DIRECTORY}/inventory/
         - --extra-vars=molecule_keep_image=${MOLECULE_KEEP_IMAGE:-false}
         - --extra-vars=platform_image=${PLATFORM_IMAGE:-debian}
         - --extra-vars=platform_tag=${PLATFORM_TAG:-trixie}
