@@ -1,17 +1,34 @@
 # Docker Compose
 
-Docker Compose is a collection of tasks that defines and runs a [Compose](https://docs.docker.com/compose) project on the target host(s).
+An Ansible role that defines, configures, and runs a [Docker Compose](https://docs.docker.com/compose) project on target host(s).
+
+## 📦 Requirements
+
+Ansible collections:
+
+```text
+community.docker == 5.4.1
+```
+
+Target host requirements:
+
+```text
+Docker API >= 1.25
+Docker CLI
+Docker Compose plugin >= 2.18.0
+requests
+```
 
 ## 🚀 Usage
 
-Minimal Ansible playbook
+Minimal Ansible playbook:
 
 ```yaml
 ---
 - hosts: all
   gather_facts: true
   vars:
-    docker_compose_path: /project
+    docker_compose_path: /compose
   roles:
     - role: docker_compose
 ```
@@ -29,4 +46,4 @@ Available configuration options, along with default values, are documented in [d
 
 | Tag | Description |
 | --- | ----------- |
-| docker_compose | All tasks |
+| docker_compose | Runs all tasks. |
