@@ -6,18 +6,7 @@
       - certificate_path is defined
       - certificate_path is not none
       - certificate_path | length > 0
-    fail_msg: "The required variable 'certificate_path' must be defined and non-empty."
-    quiet: true
-  tags: certificate
-
-- name: Assert certificate_type is a valid algorithm
-  ansible.builtin.assert:
-    that:
-      - certificate_type is defined
-      - certificate_type in ['Ed25519', 'Ed448', 'RSA', 'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87']
-    fail_msg: >-
-      Invalid certificate_type '{{ certificate_type | default('undefined') }}'.
-      Must be one of: Ed25519, Ed448, RSA, ML-DSA-44, ML-DSA-65, ML-DSA-87.
+    fail_msg: "The variable 'certificate_path' must be defined and non-empty."
     quiet: true
   tags: certificate
 

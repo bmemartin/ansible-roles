@@ -4,13 +4,13 @@ An Ansible role that generates TLS/SSL certificates on target hosts using Ansibl
 
 ## 📦 Requirements
 
-Ansible collections:
+### Ansible collections
 
 ```text
 community.crypto == 3.6.0
 ```
 
-Target host requirements:
+### Host requirements
 
 ```text
 cryptography >= 3.3
@@ -35,7 +35,11 @@ Minimal Ansible playbook:
 
 ### Configuration
 
-Available configuration options, along with default values, are documented in [defaults/main.yaml](defaults/main.yaml).
+Inspect the role's argument specifications with `ansible-doc`, or check [defaults/main.yaml](defaults/main.yaml) for default values:
+
+```shell
+ansible-doc -t role -r . certificate
+```
 
 ### Tags
 
