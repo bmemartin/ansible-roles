@@ -4,7 +4,7 @@ An Ansible role that installs and configures [Docker Engine](https://www.docker.
 
 ## 📦 Requirements
 
-Target host requirements:
+### Host requirements
 
 ```text
 python3-debian
@@ -24,7 +24,11 @@ Minimal Ansible playbook:
 
 ### Configuration
 
-Available configuration options, along with default values, are documented in [defaults/main.yaml](defaults/main.yaml).
+Inspect the role's argument specifications with `ansible-doc`, or check [defaults/main.yaml](defaults/main.yaml) for default values:
+
+```shell
+ansible-doc -t role -r . docker
+```
 
 ### Tags
 

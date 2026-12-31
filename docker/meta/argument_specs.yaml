@@ -1,0 +1,18 @@
+---
+
+argument_specs:
+  main:
+    short_description: Installs and configures Docker Engine
+    options:
+      apt_cache_valid_time:
+        description: Update the apt cache if it is older than this number of seconds.
+        type: int
+        default: 3600
+      apt_update_cache:
+        description: Run the equivalent of apt-get update before the operation.
+        type: bool
+        default: true
+      apt_update_latest:
+        description: Ensure that the latest package version is installed.
+        type: bool
+        default: true
