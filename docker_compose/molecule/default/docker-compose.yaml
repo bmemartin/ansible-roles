@@ -1,0 +1,7 @@
+---
+
+services:
+  sleeper:
+    image: alpine:latest
+    restart: unless-stopped
+    command: ["sh", "-c", "sleep infinity"]

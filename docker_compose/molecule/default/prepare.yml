@@ -1,0 +1,19 @@
+---
+
+- name: Prepare
+  hosts: all
+  gather_facts: true
+  vars:
+    ansible_user: root
+  pre_tasks:
+    - name: Ensure prerequisite packages are installed
+      ansible.builtin.apt:
+        name:
+          - python3-debian
+          - python3-requests
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_facts['os_family'] == "Debian"
+  roles:
+    - role: docker

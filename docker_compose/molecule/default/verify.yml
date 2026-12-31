@@ -1,0 +1,85 @@
+---
+
+- name: Verify docker_compose role
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Load role default variables for fallback checks
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../defaults/main.yaml"
+        name: role_defaults
+
+    - name: Get project directory facts
+      ansible.builtin.stat:
+        path: "{{ docker_compose_path }}"
+      register: __verify_directory
+
+    - name: Assert project directory exists with expected attributes
+      ansible.builtin.assert:
+        that:
+          - __verify_directory.stat.exists
+          - __verify_directory.stat.isdir
+          - __verify_directory.stat.pw_name == (docker_compose_owner | default(role_defaults.docker_compose_owner))
+          - __verify_directory.stat.gr_name == (docker_compose_group | default(role_defaults.docker_compose_group))
+          - __verify_directory.stat.mode == "0755"
+        fail_msg: "Directory {{ docker_compose_path }} failed ownership, permissions, or existence check."
+
+    - name: Get docker compose file facts
+      ansible.builtin.stat:
+        path: "{{ docker_compose_path }}/docker-compose.yaml"
+      register: __verify_compose_file
+
+    - name: Assert docker compose file exists with expected attributes
+      ansible.builtin.assert:
+        that:
+          - __verify_compose_file.stat.exists
+          - __verify_compose_file.stat.isreg
+          - __verify_compose_file.stat.pw_name == (docker_compose_owner | default(role_defaults.docker_compose_owner))
+          - __verify_compose_file.stat.gr_name == (docker_compose_group | default(role_defaults.docker_compose_group))
+          - __verify_compose_file.stat.mode == "0644"
+        fail_msg: "File {{ docker_compose_path }}/docker-compose.yaml failed ownership, permissions, or existence check."
+
+    - name: Verify additional files and directories
+      when: docker_compose_files | default(role_defaults.docker_compose_files) | length > 0
+      block:
+        - name: Get additional files and directories facts
+          ansible.builtin.stat:
+            path: "{{ docker_compose_path }}/{{ item.dest }}"
+          loop: "{{ docker_compose_files | default(role_defaults.docker_compose_files) }}"
+          loop_control:
+            label: "{{ item.dest }}"
+          register: __verify_extra_files
+
+        - name: Assert additional files and directories exist with expected attributes
+          ansible.builtin.assert:
+            that:
+              - item.stat.exists
+              - >-
+                item.stat.isdir
+                if (item.item.src is not defined and item.item.content is not defined and item.item.template is not defined)
+                else item.stat.isreg
+              - item.stat.pw_name == (item.item.owner | default(docker_compose_owner | default(role_defaults.docker_compose_owner), true))
+              - item.stat.gr_name == (item.item.group | default(docker_compose_group | default(role_defaults.docker_compose_group), true))
+              - >-
+                true
+                if (item.item.src is defined and (item.item.mode is not defined or item.item.mode == 'preserve'))
+                else (item.stat.mode == (item.item.mode | default('0400' if (item.item.content is defined or item.item.template is defined) else '0755', true)))
+            fail_msg: "File or directory {{ item.item.dest }} failed ownership, permissions, or existence check."
+          loop: "{{ __verify_extra_files.results }}"
+          loop_control:
+            label: "{{ item.item.dest }}"
+
+    - name: Get docker networks facts
+      community.docker.docker_network_info:
+        name: "{{ item }}"
+      loop: "{{ docker_compose_networks | default(role_defaults.docker_compose_networks) }}"
+      register: __verify_networks
+
+    - name: Assert docker networks exist
+      ansible.builtin.assert:
+        that:
+          - item.exists
+        fail_msg: "Docker network '{{ item.item }}' failed existence check."
+      loop: "{{ __verify_networks.results }}"
+      loop_control:
+        label: "{{ item.item }}"

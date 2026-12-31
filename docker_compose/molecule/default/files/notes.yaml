@@ -1,0 +1,18 @@
+---
+
+services:
+  notes:
+    image: alpine:latest
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./notes.txt
+        target: /data/notes.txt
+        read_only: true
+    command: ["sh", "-c", "cat /data/notes.txt && exec tail -f /dev/null"]
+    networks:
+      - notes_network
+
+networks:
+  notes_network:
+    external: true

@@ -1,0 +1,36 @@
+---
+
+all:
+  hosts:
+    molecule01:
+      ansible_connection: community.docker.docker
+      ansible_user: root
+      docker_compose_path: /sleeper
+    molecule02:
+      ansible_connection: community.docker.docker
+      ansible_user: ops
+      ansible_become: true
+      docker_compose_file: files/notes.yaml
+      docker_compose_files:
+        - src: files/notes.txt
+          dest: notes.txt
+      docker_compose_networks:
+        - notes_network
+      docker_compose_path: /compose/notes
+      docker_compose_pull: always
+    molecule03:
+      ansible_connection: community.docker.docker
+      ansible_user: root
+      docker_compose_file: files/notes.yaml
+      docker_compose_files:
+        - dest: data
+        - content: '{ "success": true }'
+          dest: notes.txt
+        - template: files/template.j2
+          dest: data/output.txt
+      docker_compose_group: appuser
+      docker_compose_networks:
+        - notes_network
+      docker_compose_owner: appuser
+      docker_compose_path: /compose/stopped
+      docker_compose_state: stopped
