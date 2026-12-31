@@ -1,57 +1,19 @@
 ---
 
-- name: Assert docker_compose_path is defined and non-empty
-  ansible.builtin.assert:
-    that:
-      - docker_compose_path is defined
-      - docker_compose_path is not none
-      - docker_compose_path | length > 0
-    fail_msg: "The required variable 'docker_compose_path' must be defined and non-empty."
-    quiet: true
+- name: Validate docker_compose_file
+  ansible.builtin.include_tasks:
+    file: assert_local_file.yaml
+  vars:
+    variable_name: docker_compose_file
+    variable_value: "{{ docker_compose_file }}"
   tags: docker_compose
 
-- name: Assert enum options are valid
-  ansible.builtin.assert:
-    that:
-      - item.value is defined
-      - item.value in item.allowed
-    fail_msg: >-
-      Invalid {{ item.name }} '{{ item.value | default('undefined') }}'.
-      Must be one of: {{ item.allowed | join(', ') }}.
-    quiet: true
-  loop:
-    - name: docker_compose_build
-      value: "{{ docker_compose_build | default(omit) }}"
-      allowed: [always, never, policy]
-    - name: docker_compose_pull
-      value: "{{ docker_compose_pull | default(omit) }}"
-      allowed: [always, missing, never, policy]
-    - name: docker_compose_recreate
-      value: "{{ docker_compose_recreate | default(omit) }}"
-      allowed: [always, never, auto]
-    - name: docker_compose_state
-      value: "{{ docker_compose_state | default(omit) }}"
-      allowed: [present, stopped, absent, restarted]
+- name: Validate docker_compose_files entries
+  ansible.builtin.include_tasks:
+    file: assert_files.yaml
+  loop: "{{ docker_compose_files | default([], true) }}"
   loop_control:
-    label: "{{ item.name }}"
-  tags: docker_compose
-
-- name: Get docker_compose_file facts
-  ansible.builtin.stat:
-    path: "{{ docker_compose_file }}"
-  become: false
-  delegate_to: localhost
-  run_once: true
-  register: __docker_compose_file
-  tags: docker_compose
-
-- name: Assert docker_compose_file exists
-  ansible.builtin.assert:
-    that:
-      - __docker_compose_file.stat.exists
-      - __docker_compose_file.stat.isreg
-    fail_msg: "The required variable 'docker_compose_file' must point to an existing file."
-    quiet: true
+    label: "{{ item | ansible.utils.remove_keys(target=['content']) }}"
   tags: docker_compose
 
 - name: Ensure docker compose directory exists

@@ -1,0 +1,99 @@
+---
+
+argument_specs:
+  main:
+    short_description: Deploy and manage Docker Compose projects
+    options:
+      docker_compose_build:
+        description: The policy on building container images before starting.
+        type: str
+        default: policy
+        choices:
+          - always
+          - never
+          - policy
+
+      docker_compose_file:
+        description: The Docker Compose source file.
+        type: str
+        default: docker-compose.yaml
+
+      docker_compose_files:
+        description: >
+          A list of additional files and directories to establish on the remote server.
+          Mutually exclusive keys within each entry: O(src), O(content), O(template).
+        type: list
+        elements: dict
+        default: []
+        options:
+          src:
+            description: The local path to a file or directory to be copied.
+            type: str
+          content:
+            description: The raw contents of the file to be created.
+            type: str
+          template:
+            description: The local path of a Jinja2 formatted template to use when creating the file.
+            type: str
+          dest:
+            description: The remote relative path to the project directory.
+            type: str
+            required: true
+          owner:
+            description: The name of the user to own the file or directory. Defaults to O(docker_compose_owner).
+            type: str
+          group:
+            description: The name of the group to own the file or directory. Defaults to O(docker_compose_group).
+            type: str
+          mode:
+            description: The permissions of the destination file or directory.
+            type: raw
+            default: preserve
+
+      docker_compose_group:
+        description: The name of the group to own the project files and directories. Defaults to C(ansible_user).
+        type: str
+
+      docker_compose_networks:
+        description: A list of Docker networks to be created.
+        type: list
+        elements: str
+        default: []
+
+      docker_compose_owner:
+        description: The name of the user to own the project files and directories. Defaults to C(ansible_user).
+        type: str
+
+      docker_compose_path:
+        description: The remote path of the Docker Compose project.
+        type: str
+        required: true
+
+      docker_compose_pull:
+        description: The policy on pulling container images before running.
+        type: str
+        default: policy
+        choices:
+          - always
+          - missing
+          - never
+          - policy
+
+      docker_compose_recreate:
+        description: The policy on recreating containers.
+        type: str
+        default: auto
+        choices:
+          - always
+          - never
+          - auto
+
+      docker_compose_state:
+        description: The desired state of the containers.
+        type: str
+        default: present
+        choices:
+          - present
+          - stopped
+          - absent
+          - restarted

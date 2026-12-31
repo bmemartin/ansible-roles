@@ -1,0 +1,27 @@
+---
+
+- name: Assert src, content, and template are mutually exclusive
+  ansible.builtin.assert:
+    that:
+      - (['src', 'content', 'template'] | intersect(item.keys() | list) | length) <= 1
+    fail_msg: "Entries in 'docker_compose_files' cannot define more than one of src, content, or template."
+    quiet: true
+  tags: docker_compose
+
+- name: Validate docker_compose_files[].src
+  ansible.builtin.include_tasks:
+    file: assert_local_file.yaml
+  vars:
+    variable_name: docker_compose_files[].src
+    variable_value: "{{ item.src }}"
+  when: item.src is defined
+  tags: docker_compose
+
+- name: Validate docker_compose_files[].template
+  ansible.builtin.include_tasks:
+    file: assert_local_file.yaml
+  vars:
+    variable_name: docker_compose_files[].template
+    variable_value: "{{ item.template }}"
+  when: item.template is defined
+  tags: docker_compose

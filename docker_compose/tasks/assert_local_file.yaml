@@ -1,0 +1,18 @@
+---
+
+- name: "Get {{ variable_name }} facts"
+  ansible.builtin.stat:
+    path: "{{ variable_value }}"
+  become: false
+  delegate_to: localhost
+  register: __local_file_facts
+  tags: docker_compose
+
+- name: "Assert {{ variable_name }} exists"
+  ansible.builtin.assert:
+    that:
+      - __local_file_facts.stat.exists
+      - __local_file_facts.stat.isreg
+    fail_msg: "The variable '{{ variable_name }}' must point to an existing regular file."
+    quiet: true
+  tags: docker_compose

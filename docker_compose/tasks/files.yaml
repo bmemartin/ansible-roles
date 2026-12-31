@@ -1,15 +1,5 @@
 ---
 
-- name: Assert mutually exclusive keys
-  ansible.builtin.assert:
-    that:
-      - (__docker_compose_keys | intersect(item.keys() | list) | length) <= 1
-    fail_msg: "Only one of {{ __docker_compose_keys | join(', ') }} can be defined per item."
-    quiet: true
-  vars:
-    __docker_compose_keys: [src, content, template]
-  tags: docker_compose
-
 - name: Create directory
   ansible.builtin.file:
     path: "{{ docker_compose_path }}/{{ item.dest }}"

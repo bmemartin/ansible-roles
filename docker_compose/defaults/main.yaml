@@ -1,56 +1,19 @@
 ---
 
-# The policy on building container images before starting.
-# Options: 'always', 'never', 'policy'
 docker_compose_build: policy
-
-# The docker compose source file.
 docker_compose_file: docker-compose.yaml
-
-# A list of additional files and directories to establish on the remote server.
-# Mutually exclusive keys: 'src', 'content', 'template'
-docker_compose_files:
-    # The local path to a file or directory to be copied.
+docker_compose_files: []
 # - src:
-
-    # The raw contents of the file to be created.
 #   content:
-
-    # The local path of a Jinja2 formatted template to use when creating the file.
 #   template:
-
-    # The remote relative path to the project directory.
 #   dest:
-
-    # The name of the user to own the file or directory.
 #   owner: "{{ docker_compose_owner }}"
-
-    # The name of the group to own the file or directory.
 #   group: "{{ docker_compose_group }}"
-
-    # The permissions of the destination file or directory.
 #   mode: preserve
-
-# The name of the group to own the project files and directories.
 docker_compose_group: "{{ ansible_user }}"
-
-# A list of docker networks to be created.
-docker_compose_networks:
-
-# The name of the user to own the project files and directories.
+docker_compose_networks: []
 docker_compose_owner: "{{ ansible_user }}"
-
-# The remote path of the docker compose project.
-docker_compose_path:
-
-# The policy on pulling container images before running.
-# Options: 'always', 'missing', 'never', 'policy'
+#docker_compose_path:
 docker_compose_pull: policy
-
-# The policy on recreating containers.
-# Options: 'always', 'never', 'auto'
 docker_compose_recreate: auto
-
-# The desired state of the containers.
-# Options: 'present', 'stopped', 'absent', 'restarted'
 docker_compose_state: present
