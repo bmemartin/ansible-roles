@@ -10,7 +10,7 @@ all:
       ansible_connection: community.docker.docker
       ansible_user: ops
       ansible_become: true
-      docker_compose_file: files/notes.yaml
+      docker_compose_file: files/compose.yaml
       docker_compose_files:
         - src: files/notes.txt
           dest: notes.txt
@@ -21,7 +21,7 @@ all:
     molecule03:
       ansible_connection: community.docker.docker
       ansible_user: root
-      docker_compose_file: files/notes.yaml
+      docker_compose_file: files/compose.yaml
       docker_compose_files:
         - dest: data
         - content: '{ "success": true }'

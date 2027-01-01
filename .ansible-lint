@@ -1,4 +1,9 @@
 ---
 
+kinds:
+  - yaml: "**/docker-compose*.{yml,yaml}"
+  - yaml: "**/compose*.{yml,yaml}"
+
 skip_list:
   - key-order
+  - name[template]

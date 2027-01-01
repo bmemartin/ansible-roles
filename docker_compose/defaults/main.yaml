@@ -3,17 +3,9 @@
 docker_compose_build: policy
 docker_compose_file: docker-compose.yaml
 docker_compose_files: []
-# - src:
-#   content:
-#   template:
-#   dest:
-#   owner: "{{ docker_compose_owner }}"
-#   group: "{{ docker_compose_group }}"
-#   mode: preserve
 docker_compose_group: "{{ ansible_user }}"
 docker_compose_networks: []
 docker_compose_owner: "{{ ansible_user }}"
-#docker_compose_path:
 docker_compose_pull: policy
 docker_compose_recreate: auto
 docker_compose_state: present
