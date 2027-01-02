@@ -3,6 +3,14 @@
 argument_specs:
   main:
     short_description: Deploy and manage Docker Compose projects
+    description:
+      - Deploys and manages Docker Compose projects on target hosts.
+      - ''
+      - 'Requirements:'
+      - '  - Docker API >= 1.25'
+      - '  - Docker CLI'
+      - '  - Docker Compose plugin >= 2.18.0'
+      - '  - requests'
     options:
       docker_compose_build:
         description: The policy on building container images before starting.
