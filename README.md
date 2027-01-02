@@ -10,7 +10,7 @@ A collection of Ansible roles for automating host configuration and application 
 | [certificate](certificate/) | community.crypto | ✅ |
 | [docker](docker/) | - | ✅ |
 | [docker_compose](docker_compose/) | ansible.utils, community.docker | ✅ |
-| [hostname](hostname/) | | |
+| [hostname](hostname/) | - | ✅ |
 | [iptables](iptables/) | | |
 | [iptables-save](iptables-save/) | | |
 | [keepalived](keepalived/) | | |

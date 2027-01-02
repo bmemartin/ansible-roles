@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Configures the host's hostname
+    description:
+      - Configures the host's hostname using the Ansible inventory.
+      - ''
+      - 'Requirements:'
+      - '  - hostname'
+    options:
+      hostname_reboot_timeout:
+        description: The maximum time in seconds to wait for the machine to reboot and respond to a test command. Set to 0 to skip the reboot.
+        type: int
+        default: 600
