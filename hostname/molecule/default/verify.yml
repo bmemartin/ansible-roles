@@ -1,0 +1,22 @@
+---
+
+- name: Verify hostname role
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Read hosts file
+      ansible.builtin.slurp:
+        src: /etc/hosts
+      register: __verify_hosts
+
+    - name: Assert hostname matches inventory
+      ansible.builtin.assert:
+        that: ansible_facts['nodename'] == inventory_hostname
+        fail_msg: "Hostname does not match {{ inventory_hostname }}."
+
+    - name: Assert hosts entry matches inventory
+      ansible.builtin.assert:
+        that: >-
+          ('127.0.1.1 ' ~ inventory_hostname ~ ' ' ~ inventory_hostname_short)
+          in (__verify_hosts.content | b64decode).splitlines()
+        fail_msg: "/etc/hosts entry does not match {{ inventory_hostname }}."

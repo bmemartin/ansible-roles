@@ -1,0 +1,13 @@
+---
+
+all:
+  hosts:
+    molecule01:
+      ansible_connection: community.docker.docker
+      ansible_user: root
+      hostname_reboot_timeout: 0
+    molecule02.example.test:
+      ansible_connection: community.docker.docker
+      ansible_user: ops
+      ansible_become: true
+      hostname_reboot_timeout: 0

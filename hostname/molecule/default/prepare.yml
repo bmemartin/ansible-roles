@@ -1,0 +1,21 @@
+---
+
+- name: Prepare
+  hosts: all
+  gather_facts: true
+  vars:
+    ansible_user: root
+  tasks:
+    - name: Unmount container runtime bind-mounts and replace with regular files
+      ansible.builtin.shell: |
+        if mountpoint -q "{{ item }}"; then
+          cp "{{ item }}" "{{ item }}.bak"
+          umount "{{ item }}"
+          mv "{{ item }}.bak" "{{ item }}"
+        fi
+      args:
+        executable: /bin/bash
+      loop:
+        - /etc/hostname
+        - /etc/hosts
+      changed_when: false
