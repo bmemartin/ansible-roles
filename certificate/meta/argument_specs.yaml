@@ -3,6 +3,12 @@
 argument_specs:
   main:
     short_description: Generates TLS/SSL certificates
+    description:
+      - Generates TLS/SSL certificates on target hosts using Ansible's cryptographic modules.
+      - ''
+      - 'Requirements:'
+      - '  - cryptography >= 3.3'
+      - '  - cryptography >= 47.0.0 for ML-DSA-44, ML-DSA-65, and ML-DSA-87'
     options:
       certificate_group:
         description: The name of the group to own the certificate files and directories. Defaults to C(ansible_user).

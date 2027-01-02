@@ -2,35 +2,53 @@
 
 A collection of Ansible roles for automating host configuration and application deployment.
 
-## 📦 Roles
+> [!NOTE]
+> Roles are being updated to include argument specifications and Molecule tests. A check mark in the **Updated** column means both are in place.
 
-- [Certificate](certificate/README.md)
-- [Docker](docker/README.md)
-- [Docker Compose](docker_compose/README.md)
-- [Hostname](hostname/README.md)
-- [iptables](iptables/README.md)
-- [iptables-save](iptables-save/README.md)
-- [Keepalived](keepalived/README.md)
-- [kubectl](kubectl/README.md)
-- [Netplan](netplan/README.md)
-- [Packages](packages/README.md)
-- [Pi-hole](pihole/README.md)
-- [pipx](pipx/README.md)
-- [PostgreSQL](postgresql/README.md)
-- [Reboot](reboot/README.md)
-- [SSH](ssh/README.md)
-- [Time](time/README.md)
-- [Unbound](unbound/README.md)
+| Name | Requires | Updated |
+| --- | --- | --- |
+| [certificate](certificate/) | community.crypto | ✅ |
+| [docker](docker/) | | |
+| [docker_compose](docker_compose/) | | |
+| [hostname](hostname/) | | |
+| [iptables](iptables/) | | |
+| [iptables-save](iptables-save/) | | |
+| [keepalived](keepalived/) | | |
+| [kubectl](kubectl/) | | |
+| [netplan](netplan/) | | |
+| [packages](packages/) | | |
+| [pihole](pihole/) | | |
+| [pipx](pipx/) | | |
+| [postgresql](postgresql/) | | |
+| [reboot](reboot/) | | |
+| [ssh](ssh/) | | |
+| [time](time/) | | |
+| [unbound](unbound/) | | |
 
-## 🔧 Requirements
+## 📦 Requirements
 
-Consuming these roles requires **Python 3.13+** and **Ansible Galaxy** collections.
+The project's development and test environment targets **Python 3.13+**, as required by the Ansible version pinned in [requirements.txt](requirements.txt). Individual roles may work with earlier Python or Ansible versions, but those combinations are not tested by this project.
 
-Install the required collections from Galaxy using the requirements file, or check an individual role's README for its specific requirements (if any):
+Install the required collections from Galaxy using the requirements file:
 
 ```shell
 ansible-galaxy collection install -r requirements.yaml
 ```
+
+> [!IMPORTANT]
+> Any target host requirements of a given role are listed within the role-specific documentation; see [Documentation](#-documentation).
+
+## 📝 Documentation
+
+View role-specific documentation with:
+
+```shell
+ansible-doc -t role -r . <role_name>
+```
+
+### Tags
+
+All tasks in a role use the role name as a tag. Some roles also provide an `update` tag for update-related tasks.
 
 ## 🛠️ Development
 
