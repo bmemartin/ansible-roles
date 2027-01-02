@@ -1,0 +1,50 @@
+---
+argument_specs:
+  main:
+    short_description: Installs and configures iptables
+    description:
+      - Installs iptables and configures core firewall rules and default policies.
+    options:
+      apt_cache_valid_time:
+        description: Update the apt cache if it is older than this number of seconds.
+        type: int
+        default: 3600
+      apt_update_cache:
+        description: Run the equivalent of apt-get update before the operation.
+        type: bool
+        default: true
+      apt_update_latest:
+        description: Ensure that the latest package version is installed.
+        type: bool
+        default: true
+      iptables_policy_forward:
+        description: The default policy for forwarding traffic.
+        type: str
+        default: DROP
+        choices:
+          - ACCEPT
+          - DROP
+          - QUEUE
+          - RETURN
+      iptables_policy_input:
+        description: The default policy for incoming traffic.
+        type: str
+        default: DROP
+        choices:
+          - ACCEPT
+          - DROP
+          - QUEUE
+          - RETURN
+      iptables_policy_output:
+        description: The default policy for outgoing traffic.
+        type: str
+        default: ACCEPT
+        choices:
+          - ACCEPT
+          - DROP
+          - QUEUE
+          - RETURN
+      iptables_reset:
+        description: Reset default policies and flush all rules before configuring the firewall.
+        type: bool
+        default: false
