@@ -1,0 +1,14 @@
+---
+
+all:
+  hosts:
+    molecule01:
+      ansible_connection: community.docker.docker
+      ansible_user: root
+    molecule02:
+      ansible_connection: community.docker.docker
+      ansible_user: ops
+      ansible_become: true
+      iptables_policy_forward: ACCEPT
+      iptables_policy_input: ACCEPT
+      iptables_policy_output: ACCEPT

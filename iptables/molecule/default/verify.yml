@@ -1,0 +1,60 @@
+---
+
+- name: Verify iptables role
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Load role defaults for fallback checks
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../defaults/main.yaml"
+        name: role_defaults
+
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert iptables packages are installed
+      ansible.builtin.assert:
+        that: item in ansible_facts.packages
+        fail_msg: "Expected package '{{ item }}' is not installed."
+      loop:
+        - iptables
+        - iptables-persistent
+
+    - name: Get IPv4 chain policies
+      ansible.builtin.command: iptables -S
+      register: __verify_ipv4_policies
+      changed_when: false
+
+    - name: Get IPv6 chain policies
+      ansible.builtin.command: ip6tables -S
+      register: __verify_ipv6_policies
+      changed_when: false
+
+    - name: Assert default policies match role configuration
+      ansible.builtin.assert:
+        that:
+          - __verify_ipv4_policies.stdout_lines | select('equalto', '-P ' ~ item.chain ~ ' ' ~ item.policy) | list | length == 1
+          - __verify_ipv6_policies.stdout_lines | select('equalto', '-P ' ~ item.chain ~ ' ' ~ item.policy) | list | length == 1
+        fail_msg: "IPv4 or IPv6 default chain policies do not match the role configuration."
+      loop:
+        - chain: INPUT
+          policy: "{{ iptables_policy_input | default(role_defaults.iptables_policy_input) }}"
+        - chain: FORWARD
+          policy: "{{ iptables_policy_forward | default(role_defaults.iptables_policy_forward) }}"
+        - chain: OUTPUT
+          policy: "{{ iptables_policy_output | default(role_defaults.iptables_policy_output) }}"
+
+    - name: Assert core rules are present
+      ansible.builtin.command:
+        argv: "{{ item }}"
+      changed_when: false
+      loop:
+        - [iptables, -C, INPUT, -i, lo, -j, ACCEPT]
+        - [iptables, -C, OUTPUT, -o, lo, -j, ACCEPT]
+        - [iptables, -C, INPUT, -m, conntrack, --ctstate, "RELATED,ESTABLISHED", -j, ACCEPT]
+        - [iptables, -C, OUTPUT, -m, conntrack, --ctstate, ESTABLISHED, -j, ACCEPT]
+        - [iptables, -C, INPUT, -m, conntrack, --ctstate, INVALID, -j, DROP]
+        - [iptables, -C, FORWARD, -m, conntrack, --ctstate, INVALID, -j, DROP]
+        - [iptables, -C, INPUT, -p, tcp, -m, tcp, --dport, "22", -m, conntrack, --ctstate, "NEW,ESTABLISHED", -j, ACCEPT]
+        - [iptables, -C, OUTPUT, -p, tcp, -m, tcp, --dport, "22", -m, conntrack, --ctstate, "NEW,ESTABLISHED", -j, ACCEPT]
