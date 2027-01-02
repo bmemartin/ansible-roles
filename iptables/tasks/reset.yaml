@@ -1,6 +1,6 @@
 ---
 
-- name: Reset iptables policies and flush rules
+- name: Reset default policies and flush rules
   block:
     - name: Set default policy to ACCEPT for INPUT, FORWARD, OUTPUT
       ansible.builtin.iptables:
@@ -21,7 +21,7 @@
         - ip_version: ipv6
           chain: OUTPUT
 
-    - name: Flush all iptables rules
+    - name: Flush all table rules
       ansible.builtin.iptables:
         ip_version: "{{ item }}"
         flush: true

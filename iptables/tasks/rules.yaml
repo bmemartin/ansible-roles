@@ -1,6 +1,6 @@
 ---
 
-- name: Configure base iptables rules
+- name: Ensure core rules are configured
   block:
     - name: Allow incoming loopback traffic
       ansible.builtin.iptables:

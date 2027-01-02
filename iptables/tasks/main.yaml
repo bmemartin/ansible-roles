@@ -3,12 +3,12 @@
 - name: Install iptables packages
   ansible.builtin.include_tasks: install.yaml
 
-- name: Reset iptables rules (optional)
+- name: Reset default policies and table rules (optional)
   ansible.builtin.include_tasks: reset.yaml
   when: iptables_reset | bool
 
-- name: Apply iptables rules
+- name: Ensure core rules are configured
   ansible.builtin.include_tasks: rules.yaml
 
-- name: Set default chain policies
+- name: Set default policies
   ansible.builtin.include_tasks: policies.yaml

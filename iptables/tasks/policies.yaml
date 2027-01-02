@@ -1,6 +1,6 @@
 ---
 
-- name: Apply default chain policies
+- name: Set default policy for INPUT, FORWARD, OUTPUT
   ansible.builtin.iptables:
     ip_version: "{{ item.ip_version }}"
     chain: "{{ item.chain }}"

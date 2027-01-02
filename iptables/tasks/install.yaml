@@ -1,6 +1,6 @@
 ---
 
-- name: Ensure iptables packages are installed
+- name: Install iptables packages
   ansible.builtin.apt:
     name:
       - iptables
