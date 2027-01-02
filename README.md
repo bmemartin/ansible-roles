@@ -8,7 +8,7 @@ A collection of Ansible roles for automating host configuration and application 
 | Name | Requires | Updated |
 | --- | --- | --- |
 | [certificate](certificate/) | community.crypto | ✅ |
-| [docker](docker/) | | |
+| [docker](docker/) | - | ✅ |
 | [docker_compose](docker_compose/) | | |
 | [hostname](hostname/) | | |
 | [iptables](iptables/) | | |

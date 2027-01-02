@@ -3,6 +3,11 @@
 argument_specs:
   main:
     short_description: Installs and configures Docker Engine
+    description:
+      - Installs and configures Docker Engine on target hosts.
+      - ''
+      - 'Requirements:'
+      - '  - python3-debian'
     options:
       apt_cache_valid_time:
         description: Update the apt cache if it is older than this number of seconds.
